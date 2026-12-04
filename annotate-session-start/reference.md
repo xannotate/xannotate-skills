@@ -24,7 +24,7 @@ Recording-read tools are unchanged and work with Annotate quit:
 - `list_sessions` — completed recordings only; also `dataDir`, `sessionsRoot`, `framesRoot`, `filesRoot`
 - `get_timeline` — first read
 - `get_session_guide` / `search_session` / `get_frames_near` / `get_transcript_range` / `get_manifest_summary` / `list_context`
-- `get_animation_frames` — how something moves, after `get_frames_near` (times from the timeline's **MOTION** lines or `motionNearby`)
+- `get_animation_frames` — how something moves or plays (animations, hover and press states, transitions, scroll effects, a video, clip, reel or Short on screen; about 12 fps), after `get_frames_near` (times from the timeline's **MOTION** lines or `motionNearby`)
 
 Listener tools require the Annotate app (localhost API):
 

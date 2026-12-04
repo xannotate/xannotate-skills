@@ -134,7 +134,7 @@ Never say the listener is still registered in Annotate, or to click this chat’
 5. **Read the session (MCP-first)**
    - `get_timeline` first
    - then `search_session` / `get_frames_near` / `get_transcript_range` / `list_context` as needed
-   - **Motion:** when the request is about how something moves, appears, transitions, scrolls or animates (even without the word "animation": "make it slide in", "smoother", "like this" while something moves, a hover or scroll effect), use both, frames first: open the frames at that time with `get_frames_near`, then call `get_animation_frames` with that time for how it moves (path, order, timing, easing). **MOTION** lines in the timeline and `motionNearby` in `get_frames_near` give the times. The frames alone show only before and after.
+   - **Motion:** when the request is about how something moves, appears, transitions, scrolls or animates (even without the word "animation": "make it slide in", "smoother", "like this" while something moves, a hover, press or scroll effect, a transition, easing or frame rate, or a video, clip, reel, Short or GIF playing on screen, such as YouTube), use both, frames first: open the frames at that time with `get_frames_near`, then call `get_animation_frames` with that time for how it moves (path, order, timing, easing). **MOTION** lines in the timeline and `motionNearby` in `get_frames_near` give the times. The frames alone show only before and after.
    - `get_session_guide` for per-session behavior
 
 6. **Infer the repo** from on-screen paths, editor title bars, speech, and dropped context folders. If you find a real git root and can switch workspace (Cursor `move_agent_to_root`), switch. If unsure, ask once.
