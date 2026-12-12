@@ -2,13 +2,13 @@
 
 ## Install
 
-Global (required):
+The user installs this skill once, globally:
 
 ```bash
-npx skills add xannotate/xannotate-skills --skill annotate-session-start -g -y
+npx skills add xannotate/xannotate-skills --skill annotate-session-start -g
 ```
 
-Project-local install is wrong for this skill — recordings are not tied to one repo.
+Project-local install is wrong for this skill — recordings are not tied to one repo. An agent gives this command to the user and runs it only when the user asks it to.
 
 ## Two ids
 
@@ -31,7 +31,7 @@ Listener tools require the Annotate app (localhost API):
 | Tool | Use |
 | --- | --- |
 | `register_agent_session` | Create this chat’s listener. Optional `sessionTitle`. Starts `status: "working"`. Returns `{ sessionId, sessionTitle, status, queuedCount }`. On the remote MCP, also returns the stream URLs and the queue. |
-| `check_agent_session` | Remote MCP only. Read this listener's in-flight and queued recording ids without taking them off the queue, and heartbeat the lease. This is the queue read on the remote MCP. When both lists are empty, subscribe to `waitUrl`. |
+| `check_agent_session` | Remote MCP only. Read this listener's in-flight and queued recording ids without taking them off the queue, and heartbeat the lease. This is the queue read on the remote MCP. When both lists are empty, call `subscribe_agent_session`. |
 | `set_agent_session_title` | `{ sessionId, sessionTitle }` — short phrase of the latest implemented change; replace after every finished recording |
 | `set_agent_session_status` | `{ sessionId, status: "idle" \| "working" }` |
 | `poll_agent_session` | **Watch loop.** Heartbeat + block up to `timeoutMs` (default 540000, max 1800000), checking every 2s. Returns `ready` + `recordingSessionIds`, `timeout`, or `gone`. Each recording item has `mode`: `coordinator` (Parallel tasks on, see [handoff-coordinator.md](handoff-coordinator.md)) or `direct`. |
@@ -48,23 +48,23 @@ When `poll_agent_session` is missing, or the server is HTTP `/mcp`, this chat is
 - Skip `poll_agent_session` and the “Start Annotate” error. The desktop app does not need to be open for register or title.
 - Do not call `poll_agent_session`. It is not on the remote MCP.
 - The listener id is `cloud-agent-…`. It shows in the Annotate bar next to local listeners, with a cloud marker.
-- `register_agent_session` returns `eventsUrl`, `waitUrl`, `broadcastUrl`, `inFlightRecordingIds`, `queuedRecordingIds`, `resumed`, and `next`. Follow `next` and the checklist in SKILL.md ([Cloud agents: required start](cloud.md#cloud-agents-required-start)). Do every in-flight and queued id before subscribing; skip an in-flight id this chat already finished. `eventsUrl` is still returned (`?stream=1`, no timeout) but this skill does not use it. Do not start a detached curl on it. `waitUrl` is the [subscribe](cloud.md#subscribe-and-done-file) (one recording, then the server closes it). `check_agent_session` returns the same URLs plus the current in-flight and queued ids, and it heartbeats the lease. It does not drain the queue. The URLs carry a signed token scoped to this listener (valid 7 days, cannot enqueue or read other listeners), so no `Authorization` header or `ANNOTATE_MCP_KEY` is needed. A `401` means the token expired: register again with `resumeSessionId`.
-- An open `waitUrl` subscribe is the presence signal. Closing it early sets `disconnectedAt` and Annotate shows the disconnect icon. The row stays for 5 minutes (`removeInMs`), then it leaves the list. Reconnecting or resuming clears the disconnect. A chat that never subscribes and never calls `check_agent_session` drops off after the short backstop lease. `check_agent_session` refreshes that lease without clearing an explicit disconnect.
+- `register_agent_session` returns `inFlightRecordingIds`, `queuedRecordingIds`, `resumed`, and `next`. Follow `next` and the checklist in SKILL.md ([Cloud agents: required start](cloud.md#cloud-agents-required-start)). Do every in-flight and queued id before subscribing; skip an in-flight id this chat already finished. `subscribe_agent_session` is the [subscribe](cloud.md#subscribe) (one recording, then it returns). `check_agent_session` returns the current in-flight and queued ids, and it heartbeats the lease. It does not drain the queue. These tools sign in with this MCP connection, so no URL, token, `Authorization` header or `ANNOTATE_MCP_KEY` is needed. Some servers also return `eventsUrl`, `waitUrl`, `broadcastUrl` and `listenerToken`: this skill does not use them, so never copy them into a command or print them in chat.
+- An open subscribe is the presence signal. Closing it early sets `disconnectedAt` and Annotate shows the disconnect icon. The row stays for 5 minutes (`removeInMs`), then it leaves the list. Reconnecting or resuming clears the disconnect. A chat that never subscribes and never calls `check_agent_session` drops off after the short backstop lease. `check_agent_session` refreshes that lease without clearing an explicit disconnect.
 - Pass the prompt's attached `annotate-…` id as `recordingSessionId`. Pass this chat's existing `cloud-agent-…` id as `resumeSessionId`. If `resumed` is false, the old row was gone and this is a new session. Read a ready recording now; an upload still in progress arrives later as `handoff.ready`. Subscribe only after that read.
-- Listening is mandatory, and it happens in this chat. There is no background stream. After every task, `check_agent_session` and do unfinished in-flight ids, then queued ids, one at a time, checking again after each. Before `subscribe_agent_session`, and again before the curl fallback, call `check_agent_session`. A tool error, a killed subscribe, or `event: timeout` is not proof the queue is empty. Do every unfinished in-flight id, then every queued id, and only subscribe when both lists are empty. The subscribe is `subscribe_agent_session` on this server. If that call errors, one `waitUrl` curl with `timeoutSec=540` is the fallback. That curl appends every line to `/tmp/annotate-$SESSION_ID.log` and ends when the server closes after `handoff.ready` (or `session.gone`, `session.disconnected`, or `Unauthorized`). `: open`, `: keepalive`, and `event: timeout` do not end it. Do not kill curl on the data line; hanging up marks the chat disconnected. Then poll the log for the next `annotate-…` id that is not in `/tmp/annotate-$SESSION_ID.done`, do that one recording, append the id to the done file, retitle, and check again. A 9-minute budget with no recording means check, then subscribe again only if both lists are empty. Do not poll from a subagent. Do not use `notify_on_output`: the subscribe writes the file, and this chat reads the file. Grant network access if the host sandboxes it. Do not stop.
+- Listening is mandatory, and it happens in this chat. There is no background stream. After every task, `check_agent_session` and do unfinished in-flight ids, then queued ids, one at a time, checking again after each. Before every `subscribe_agent_session`, call `check_agent_session`. A tool error, a killed subscribe, or `event: timeout` is not proof the queue is empty. Do every unfinished in-flight id, then every queued id, and only subscribe when both lists are empty. The subscribe is `subscribe_agent_session` on this server, with `timeoutSec: 540`. Append its result to `/tmp/annotate-$SESSION_ID.log`. If the call errors or the host cuts it off, check again and subscribe with a `timeoutSec` below the host's limit ([Subscribe](cloud.md#subscribe)). After a `handoff.ready`, poll the log for the next `annotate-…` id that is not in `/tmp/annotate-$SESSION_ID.done`, do that one recording, append the id to the done file, retitle, and check again. A 9-minute budget with no recording means check, then subscribe again only if both lists are empty. Do not poll from a subagent. Do not use `notify_on_output`: this chat writes the subscribe result to the file and reads it back. Do not stop.
 - `handoff.ready` carries `recordingSessionIds` only after that cloud copy is `complete`. Uploading ids stay queued. `redelivered: true` means this chat was already handed those ids and the previous stream died: the done file skips any id already finished here, and the poll continues any id not in that file. Reconnecting replays that list until `set_agent_session_title` finishes the task. `session.gone` means register again without `resumeSessionId`.
 - Reading a queued recording with the MCP read tools (`get_timeline`, `get_session_guide`, and similar) also removes it from this listener's queue, so the Annotate queue count drops even if it was not taken from the stream.
 - Only recordings the user saved with Cloud on can be handed off. Local-only recordings stay disabled in the Active sessions list.
-- If the user asks to stop, call `disconnect_agent_session` (or `POST` `{ "event": "agent.disconnect", "listenerId" }` to `broadcastUrl`). Stopping the chat also closes the subscribe, which shows the disconnect icon. The row stays for 5 minutes. `unregister_agent_session` removes the row; use it only when the user asks to remove the session.
+- If the user asks to stop, call `disconnect_agent_session`. Stopping the chat also closes the subscribe, which shows the disconnect icon. The row stays for 5 minutes. `unregister_agent_session` removes the row; use it only when the user asks to remove the session.
 - To resume, run `/annotate-session-start` in the same chat and pass `resumeSessionId`. If that row is already gone, register returns `resumed: false` and a new id.
-- Title and status stay on the MCP tools. `POST $broadcastUrl` with `{ "event": "agent.title" | "agent.status", "listenerId", "data" }` is the alternative.
+- Title and status go through the MCP tools (`set_agent_session_title`, `set_agent_session_status`).
 
 `register_agent_session` starts the listener as **working**. Polling alone decides its state; there are no editor hooks. While it waits in `poll_agent_session` it is connected. After a poll hands it work it has a **30-minute working lease** to come back, and any Annotate tool call for this listener (title, status) refreshes it. Otherwise it must poll again within **90 seconds** of the last poll returning. Past its lease it shows **disconnected**, stays listed for 5 minutes, and the next `poll_agent_session` reconnects it. After that it is removed and `poll_agent_session` returns `gone`: register again. To resume a stopped local chat (the user runs `/annotate-session-start` again), register with this chat's earlier `agent-…` id as `resumeSessionId`: while the row is still listed it is reconnected and reused (`resumed: true`), queue included, so the chat keeps one chip; once it is gone you get a new id (`resumed: false`). Without `resumeSessionId`, the MCP resumes the last listener it registered only if that one is disconnected. Overlay clicks enqueue only — they do not interrupt the current task.
 
 ## First run vs later runs
 
 1. User copies **Session hand off** from the session-saved popup and pastes it here (includes `Session id: annotate-…`).
-2. Install skill if needed. On that first install, reinstall Annotate MCP even if it already exists, then this workflow.
+2. Check the Annotate MCP tools (SKILL.md workflow step 1). If any are missing, tell the user, and change nothing without their yes.
 3. Register (working), set the title from the current ask, run the included recording (same-chat vs parallel), then retitle from the latest implemented change.
 4. Call `poll_agent_session` and **do not end the turn**.
 5. The user can click this title after the next save to queue another recording, including while this chat is still working. After the current task, poll again so the queued recording runs.
@@ -135,20 +135,13 @@ After a finished recording, `set_agent_session_title` to a short phrase of the l
 
 Do not treat that status sentence as the end of work — call `poll_agent_session` after it. Ending the turn without polling shows this chat disconnected after 90 seconds.
 
-## First-time skill install
+## MCP missing or out of date
 
-When this conversation just ran `npx skills add … annotate-session-start`, reinstall Annotate MCP **even if it already exists**:
+An Annotate MCP that has `list_sessions` but not the listener tools (`register_agent_session` and `poll_agent_session` locally, `subscribe_agent_session` on the remote MCP) is out of date.
 
-1. Fetch and follow `https://xannotate.com/mcp/install.md` for the current host.
-2. Refresh the host’s `annotate-session` entry (Cursor `~/.cursor/mcp.json`, Claude Code `claude mcp add --scope user`, Codex `~/.codex/config.toml`, etc.). If an entry already exists, replace it (same `node` + entry path). Prefer the absolute entry path from `~/.cursor/AGENTS.md` or the pasted install prompt.
-3. Reload MCP.
-4. Confirm `register_agent_session` and `poll_agent_session` work (not only `list_sessions`).
-5. Then run `/annotate-session-start`.
+1. Stop and tell the user which tools are missing.
+2. Point them to `https://xannotate.com/mcp/install.md`.
+3. Install, update or replace the host's `annotate-session` entry only after the user says yes, and show the exact command or config change first. Never overwrite an existing entry without asking.
+4. Once it is set up, reload MCP and confirm `register_agent_session` works (not only `list_sessions`). Then run `/annotate-session-start`.
 
-Do not skip this because `list_sessions` already works. An older Annotate MCP bundle will not have listener tools.
-
-Later `/annotate-session-start` runs skip MCP reinstall unless tools are missing.
-
-## MCP missing
-
-Stop. Ask for approval. Fetch `https://xannotate.com/mcp/install.md`. Do not invent session contents.
+Do not invent session contents.
