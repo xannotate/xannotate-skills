@@ -4,7 +4,7 @@
   "owner": { "name": "xannotate", "url": "https://xannotate.com" },
   "plugins": [
     {
-      "name": "annotate",
+      "name": "xannotate",
       "source": "./",
       "description": "Hand Annotate screen recordings to your coding agent: the /annotate-session-start skill, plus Annotate's remote MCP server for your cloud recordings.",
       "category": "productivity"

@@ -1,11 +1,11 @@
 {
   "name": "xannotate",
   "interface": {
-    "displayName": "Annotate"
+    "displayName": "xannotate"
   },
   "plugins": [
     {
-      "name": "annotate",
+      "name": "xannotate",
       "source": {
         "source": "local",
         "path": "./"

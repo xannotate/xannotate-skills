@@ -1,6 +1,6 @@
 {
-  "name": "annotate",
-  "displayName": "Annotate",
+  "name": "xannotate",
+  "displayName": "xannotate",
   "version": "1.0.0",
   "description": "Hand Annotate screen recordings to your coding agent: the /annotate-session-start skill, plus Annotate's remote MCP server for your cloud recordings.",
   "author": {

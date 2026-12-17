@@ -24,26 +24,27 @@ Then run `/annotate-session-start` (or paste the Session hand off prompt from th
 
 ## Plugin (Claude Code, Codex and Cursor)
 
-This repo is also a plugin, `annotate`. It bundles the `annotate-session-start` skill and Annotate's remote MCP server (`annotate-session-remote`, `https://realtime.xannotate.com/mcp`), which signs in through the browser. It has no hooks. The local `annotate-session` server comes with the Annotate desktop app, not with the plugin.
+This repo is also a plugin, `xannotate`. It bundles the `annotate-session-start` skill and Annotate's remote MCP server (`annotate-session-remote`, `https://realtime.xannotate.com/mcp`), which signs in through the browser. It has no hooks. The local `annotate-session` server comes with the Annotate desktop app, not with the plugin.
 
 Claude Code:
 
 ```
-/plugin install annotate --marketplace xannotate/xannotate-skills
+/plugin marketplace add xannotate/xannotate-skills
+/plugin install xannotate@xannotate
 ```
 
 or
 
 ```bash
 claude plugin marketplace add xannotate/xannotate-skills
-claude plugin install annotate@xannotate
+claude plugin install xannotate@xannotate
 ```
 
 Codex:
 
 ```bash
 codex plugin marketplace add xannotate/xannotate-skills
-codex plugin add annotate@xannotate
+codex plugin add xannotate@xannotate
 codex mcp login annotate-session-remote
 ```
 
