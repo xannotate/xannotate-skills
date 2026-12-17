@@ -14,15 +14,15 @@ A prompt with `Live role: task` or `Live role: ask` comes from an older Annotate
 ## Register (handshake)
 
 1. Rename this chat to the `Chat title`.
-2. `register_agent_session` with `source: "annotate-session-start"`, `liveRole: "main"`, `liveRequestId` from `Live request`, and `sessionTitle` from `Session title`. Registering is the handshake: Annotate tells the user by voice that the coding agent is connected.
+2. `register_agent_session` with `source: "xannotate-session-start"`, `liveRole: "main"`, `liveRequestId` from `Live request`, and `sessionTitle` from `Session title`. Registering is the handshake: Annotate tells the user by voice that the coding agent is connected.
 3. `poll_agent_session`. The request from the prompt, and any sent while you were opening, arrive as poll items. Keep polling exactly as SKILL.md step 9 says. Never end the turn while registered.
 
 ## Resume after a stop
 
-If this chat stops polling (its turn ended, or it went too long without `poll_agent_session`), Annotate marks it stopped. With no request outstanding, too long is about 90 seconds. While a request you took still has no `done` or `failed` reply, it is about 5 minutes, and `get_agent_request` and `reply_agent_request` for that request count as signs of life too. Still poll again as soon as you can: a request the user sends meanwhile waits until you do. Live then asks the user whether to resume this chat or start a new one. When the user resumes, they run `/annotate-session-start` here again, usually with no `Live role:` line. If this chat registered as the Live coordinator earlier in this conversation (or it is titled `Annotate Live`), that run is a **resume**, not a normal handoff:
+If this chat stops polling (its turn ended, or it went too long without `poll_agent_session`), Annotate marks it stopped. With no request outstanding, too long is about 90 seconds. While a request you took still has no `done` or `failed` reply, it is about 5 minutes, and `get_agent_request` and `reply_agent_request` for that request count as signs of life too. Still poll again as soon as you can: a request the user sends meanwhile waits until you do. Live then asks the user whether to resume this chat or start a new one. When the user resumes, they run `/xannotate-session-start` here again, usually with no `Live role:` line. If this chat registered as the Live coordinator earlier in this conversation (or it is titled `Annotate Live`), that run is a **resume**, not a normal handoff:
 
 1. If you still have this chat's listener `sessionId`, call `poll_agent_session` with it straight away. If that returns `gone`, go to step 2.
-2. Otherwise `register_agent_session` again with `source: "annotate-session-start"`, `liveRole: "main"`, `sessionTitle: "Annotate Live"`, and no `liveRequestId`. Annotate moves the requests waiting for the stopped chat to this registration.
+2. Otherwise `register_agent_session` again with `source: "xannotate-session-start"`, `liveRole: "main"`, `sessionTitle: "Annotate Live"`, and no `liveRequestId`. Annotate moves the requests waiting for the stopped chat to this registration.
 3. Carry on with this file: reply to any results from workers that finished while stopped, then keep polling.
 
 Any time `poll_agent_session` returns `gone` while you are the coordinator, re-register the same way. Never become a normal handoff listener from here.

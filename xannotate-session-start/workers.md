@@ -96,7 +96,7 @@ When you hand work over, tell the user in one line which worker got it and why, 
 ## Every brief says
 
 - What to do, with every id and path the coordinator file lists for this kind of work.
-- **Never run `/annotate-session-start`, register, poll, subscribe, retitle the listener, or report status to Annotate** (`reply_agent_request`, `set_recording_status`, `set_agent_session_title`, `check_agent_session`). A sub-chat has the same Annotate MCP tools, so say this in the brief. Only the coordinator talks to Annotate.
+- **Never run `/xannotate-session-start`, register, poll, subscribe, retitle the listener, or report status to Annotate** (`reply_agent_request`, `set_recording_status`, `set_agent_session_title`, `check_agent_session`). A sub-chat has the same Annotate MCP tools, so say this in the brief. Only the coordinator talks to Annotate.
 - **Retitle this chat once you understand the intent.** As soon as you have read the work (the recording, or the request and its snapshot) and know what the user wants, and before you change anything, rename this chat to a 2 to 6 word title of that intent, in the user's terms (`Fix login spinner`, not `Review recording`). Use the host's own way to rename the current chat or session (in Claude, the session title tool for this session; in Codex, the thread rename). That is this chat's title in the host's sidebar, not Annotate's `set_agent_session_title`, which only the coordinator calls. If you cannot rename this chat, put `Title: <the title>` on the first line of your next message, so the coordinator renames it. Rename again only if the work turns out to be something different.
 - Return the result to this chat in the shape the coordinator file asks for.
 

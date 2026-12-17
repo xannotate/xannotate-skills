@@ -9,16 +9,16 @@ Use this branch when `poll_agent_session` is not in the tool list, or the MCP se
 - Do not call `poll_agent_session`. A cloud agent listens with `check_agent_session` and `subscribe_agent_session`.
 - Do not ask the user to start the Annotate app. Listener tools do not need the desktop app, and “Start Annotate to use session handoff.” does not apply.
 - Do not call `poll_agent_session`. It is not on the remote MCP.
-- `register_agent_session` (with `source: "annotate-session-start"` and the attached `recordingSessionId`), `check_agent_session`, `set_agent_session_title`, `set_agent_session_status`, and `disconnect_agent_session` go through MCP. Register returns `inFlightRecordingIds`, `queuedRecordingIds`, `runningRecordingIds`, `recordingModes`, and `next`. Pass the prompt's `Handoff mode:` value as `handoffMode`. Follow [Cloud agents: required start](#cloud-agents-required-start). `check_agent_session` is the queue read. It does not take recordings off the queue. Listening is that check, then one `subscribe_agent_session` call. Some servers also return `eventsUrl`, `waitUrl`, `broadcastUrl` and `listenerToken`: this skill does not use them, so never copy them into a command or print them in chat.
+- `register_agent_session` (with `source: "xannotate-session-start"` and the attached `recordingSessionId`), `check_agent_session`, `set_agent_session_title`, `set_agent_session_status`, and `disconnect_agent_session` go through MCP. Register returns `inFlightRecordingIds`, `queuedRecordingIds`, `runningRecordingIds`, `recordingModes`, and `next`. Pass the prompt's `Handoff mode:` value as `handoffMode`. Follow [Cloud agents: required start](#cloud-agents-required-start). `check_agent_session` is the queue read. It does not take recordings off the queue. Listening is that check, then one `subscribe_agent_session` call. Some servers also return `eventsUrl`, `waitUrl`, `broadcastUrl` and `listenerToken`: this skill does not use them, so never copy them into a command or print them in chat.
 - Only cloud-synced recordings arrive. A local-only recording is never delivered. A recording that is still uploading stays queued until it is complete.
 - The remote server is already configured. Do not install or reconfigure MCP servers or skills here. If a listener tool is missing, tell the user (SKILL.md step 1).
 
 ## Cloud agents: required start
 
-Do this first when this chat is a cloud agent (the MCP server is `/mcp`, or `poll_agent_session` is missing) and the prompt ran `/annotate-session-start`.
+Do this first when this chat is a cloud agent (the MCP server is `/mcp`, or `poll_agent_session` is missing) and the prompt ran `/xannotate-session-start`.
 
-1. Find the `annotate-…` id in the prompt (`Session id: annotate-…`, or right after `/annotate-session-start`). That id is the **initial recording**. Never skip it, and never treat “Then run /annotate-session-start.” as an empty start.
-2. `register_agent_session` with `source: "annotate-session-start"`, `recordingSessionId` set to that id, and `resumeSessionId` set to the `cloud-agent-…` id this chat already has (omit `resumeSessionId` on a brand-new chat). If there is no recording id, omit `recordingSessionId`. If the result says `resumed: false`, this is a new session.
+1. Find the `annotate-…` id in the prompt (`Session id: annotate-…`, or right after `/xannotate-session-start`). That id is the **initial recording**. Never skip it, and never treat “Then run /xannotate-session-start.” as an empty start.
+2. `register_agent_session` with `source: "xannotate-session-start"`, `recordingSessionId` set to that id, and `resumeSessionId` set to the `cloud-agent-…` id this chat already has (omit `resumeSessionId` on a brand-new chat). If there is no recording id, omit `recordingSessionId`. If the result says `resumed: false`, this is a new session.
 3. Follow the `next` array in the register result, in order. When the result includes `inFlightRecordingIds` or `queuedRecordingIds`, call `get_timeline` for each and do that work before listening. Skip an in-flight id this chat already finished.
 4. When `next` says the recording is ready, call `get_timeline` with that id and do the work **before** listening. When `next` says it is still uploading, do not read it; listening delivers it as `handoff.ready`.
 5. `set_agent_session_title` with a short phrase of what you did. Then send the feedback message ([rule 8](SKILL.md#listening-loop-mandatory--read-before-anything-else)) before any check or subscribe.
@@ -60,8 +60,8 @@ Run the subscribe and the poll after it one at a time, in this chat. Do not star
 - `event: timeout`: not a recording. Call `check_agent_session` and do any unfinished ids, then subscribe again only if both lists are empty. Do not write a message about the timeout itself, and do not end the turn. The brief empty-queue line (rule 8) still goes out before that subscribe.
 - **The call errors, or the host ends it before it returns** (some hosts stop a tool call after about 60 seconds): call `check_agent_session` and do any unfinished ids. When both lists are empty, call `subscribe_agent_session` again with a `timeoutSec` below the host's limit (for example `50`), and keep using that shorter wait in this chat. Short waits are fine: each check and subscribe keeps the chat connected.
 - **`subscribe_agent_session` is not in the tool list:** the Annotate MCP is out of date. Follow rule 7 of the [listening loop](SKILL.md#listening-loop-mandatory--read-before-anything-else): say that nothing is watching and why, do every id `check_agent_session` returns, and ask the user to update the Annotate MCP (SKILL.md step 1). Do not fall back to a URL from the register result.
-- `event: session.gone`, or "Agent session is not registered.": call `register_agent_session` again with `source: "annotate-session-start"` (no `resumeSessionId`), then subscribe with the `sessionId` it returns. Truncate the log.
-- `event: session.disconnected`: stop. Tell the user to run `/annotate-session-start` again in this chat. Do not subscribe again until they do.
+- `event: session.gone`, or "Agent session is not registered.": call `register_agent_session` again with `source: "xannotate-session-start"` (no `resumeSessionId`), then subscribe with the `sessionId` it returns. Truncate the log.
+- `event: session.disconnected`: stop. Tell the user to run `/xannotate-session-start` again in this chat. Do not subscribe again until they do.
 
 A subscribe the user declined, or one the host blocked, is rule 7 of the [listening loop](SKILL.md#listening-loop-mandatory--read-before-anything-else), not a Stop and not a silent retry.
 
@@ -85,8 +85,8 @@ The output decides the next step. Then start again. **Never end the turn after a
 
 - `NEXT: <id>`: this is work you must do now. `get_timeline` with that id and do it (steps 5–8). A `redelivered` replay is already handled: ids in the done file are skipped, and an id not in the done file is continued, not started over. Then `echo "<id>" >> "$DONE"`, `set_agent_session_title`, tell the user the task is done with the feedback message (rule 8), and repeat from step 1 (`check_agent_session`). One poll prints one id, so the next check returns the next recording.
 - `POLL TIMEOUT`: nothing new was written. Call `check_agent_session` again immediately, with no message about the timeout, and subscribe again when both lists are empty, after the brief empty-queue line (rule 8). A poll that was killed or errored means the same.
-- `event: session.gone`: the row was removed. Call `register_agent_session` again with `source: "annotate-session-start"` (no `resumeSessionId`) and subscribe with the `sessionId` it returns. Truncate the log.
-- `event: session.disconnected`: this chat was disconnected on purpose. Stop. Tell the user to run `/annotate-session-start` again in this chat. Do not subscribe again until they do.
+- `event: session.gone`: the row was removed. Call `register_agent_session` again with `source: "xannotate-session-start"` (no `resumeSessionId`) and subscribe with the `sessionId` it returns. Truncate the log.
+- `event: session.disconnected`: this chat was disconnected on purpose. Stop. Tell the user to run `/xannotate-session-start` again in this chat. Do not subscribe again until they do.
 
 **After each task, retitle, then check the queue. Do not stop.**
 
@@ -96,7 +96,7 @@ Title and status go through `set_agent_session_title` and `set_agent_session_sta
 
 Say this only when a watch is actually running (the subscribe has started and is waiting). Do not say it while a command is blocked on approval, denied, or not started:
 
-> Done. Listening for new session recordings. If this session ends, run /annotate-session-start again here.
+> Done. Listening for new session recordings. If this session ends, run /xannotate-session-start again here.
 
 If the watch is not running, say so in the words of rule 7. Do not announce that you are listening. Overlay clicks never interrupt the current task; they only enqueue.
 
@@ -112,6 +112,6 @@ That keeps the row for 5 minutes. Do not call `unregister_agent_session` unless 
 
 ## Resume
 
-If the user runs `/annotate-session-start` again in this disconnected chat, call `register_agent_session` with `source: "annotate-session-start"`, the same `resumeSessionId`, and any new `recordingSessionId`, then follow [Subscribe and done file](#subscribe-and-done-file). If the result says `resumed: false`, the old row was already removed and this is a new session. A disconnected row that is not resumed for 5 minutes leaves the list.
+If the user runs `/xannotate-session-start` again in this disconnected chat, call `register_agent_session` with `source: "xannotate-session-start"`, the same `resumeSessionId`, and any new `recordingSessionId`, then follow [Subscribe and done file](#subscribe-and-done-file). If the result says `resumed: false`, the old row was already removed and this is a new session. A disconnected row that is not resumed for 5 minutes leaves the list.
 
 Register returns `inFlightRecordingIds` and `queuedRecordingIds`. Do each one before subscribing, and append each finished id to the done file. An in-flight id was already handed to this chat and it had not finished it; skip it if this chat already finished it. A later `handoff.ready` with `redelivered: true` is that same replay: the done file skips finished ids, and the poll continues unfinished ones.

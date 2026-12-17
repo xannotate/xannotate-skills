@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "annotate-session-remote": {
+    "xannotate-session-remote": {
       "type": "http",
       "url": "https://realtime.xannotate.com/mcp"
     }

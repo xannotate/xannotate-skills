@@ -5,7 +5,7 @@
 The user installs this skill once, globally:
 
 ```bash
-npx skills add xannotate/xannotate-skills --skill annotate-session-start -g
+npx skills add xannotate/xannotate-skills --skill xannotate-session-start -g
 ```
 
 Project-local install is wrong for this skill — recordings are not tied to one repo. An agent gives this command to the user and runs it only when the user asks it to.
@@ -56,10 +56,10 @@ When `poll_agent_session` is missing, or the server is HTTP `/mcp`, this chat is
 - Reading a queued recording with the MCP read tools (`get_timeline`, `get_session_guide`, and similar) also removes it from this listener's queue, so the Annotate queue count drops even if it was not taken from the stream.
 - Only recordings the user saved with Cloud on can be handed off. Local-only recordings stay disabled in the Active sessions list.
 - If the user asks to stop, call `disconnect_agent_session`. Stopping the chat also closes the subscribe, which shows the disconnect icon. The row stays for 5 minutes. `unregister_agent_session` removes the row; use it only when the user asks to remove the session.
-- To resume, run `/annotate-session-start` in the same chat and pass `resumeSessionId`. If that row is already gone, register returns `resumed: false` and a new id.
+- To resume, run `/xannotate-session-start` in the same chat and pass `resumeSessionId`. If that row is already gone, register returns `resumed: false` and a new id.
 - Title and status go through the MCP tools (`set_agent_session_title`, `set_agent_session_status`).
 
-`register_agent_session` starts the listener as **working**. Polling alone decides its state; there are no editor hooks. While it waits in `poll_agent_session` it is connected. After a poll hands it work it has a **30-minute working lease** to come back, and any Annotate tool call for this listener (title, status) refreshes it. Otherwise it must poll again within **90 seconds** of the last poll returning. Past its lease it shows **disconnected**, stays listed for 5 minutes, and the next `poll_agent_session` reconnects it. After that it is removed and `poll_agent_session` returns `gone`: register again. To resume a stopped local chat (the user runs `/annotate-session-start` again), register with this chat's earlier `agent-…` id as `resumeSessionId`: while the row is still listed it is reconnected and reused (`resumed: true`), queue included, so the chat keeps one chip; once it is gone you get a new id (`resumed: false`). Without `resumeSessionId`, the MCP resumes the last listener it registered only if that one is disconnected. Overlay clicks enqueue only — they do not interrupt the current task.
+`register_agent_session` starts the listener as **working**. Polling alone decides its state; there are no editor hooks. While it waits in `poll_agent_session` it is connected. After a poll hands it work it has a **30-minute working lease** to come back, and any Annotate tool call for this listener (title, status) refreshes it. Otherwise it must poll again within **90 seconds** of the last poll returning. Past its lease it shows **disconnected**, stays listed for 5 minutes, and the next `poll_agent_session` reconnects it. After that it is removed and `poll_agent_session` returns `gone`: register again. To resume a stopped local chat (the user runs `/xannotate-session-start` again), register with this chat's earlier `agent-…` id as `resumeSessionId`: while the row is still listed it is reconnected and reused (`resumed: true`), queue included, so the chat keeps one chip; once it is gone you get a new id (`resumed: false`). Without `resumeSessionId`, the MCP resumes the last listener it registered only if that one is disconnected. Overlay clicks enqueue only — they do not interrupt the current task.
 
 ## First run vs later runs
 
@@ -69,9 +69,9 @@ When `poll_agent_session` is missing, or the server is HTTP `/mcp`, this chat is
 4. Call `poll_agent_session` and **do not end the turn**.
 5. The user can click this title after the next save to queue another recording, including while this chat is still working. After the current task, poll again so the queued recording runs.
 
-`/annotate-session-start` with no recording id: register, title, poll. Do not steal another chat’s recordings.
+`/xannotate-session-start` with no recording id: register, title, poll. Do not steal another chat’s recordings.
 
-**Do not poll** if this chat only received a Copy prompt: a Session id with no `Run skill /annotate-session-start` line. Read that recording, then stop. A prompt that has that line is a Session hand off prompt and must poll, even though it opens with the same `Use this local recording as the prompt.` line as a Copy prompt. No `register_agent_session`, no `poll_agent_session`.
+**Do not poll** if this chat only received a Copy prompt: a Session id with no `Run skill /xannotate-session-start` line. Read that recording, then stop. A prompt that has that line is a Session hand off prompt and must poll, even though it opens with the same `Use this local recording as the prompt.` line as a Copy prompt. No `register_agent_session`, no `poll_agent_session`.
 
 ## Same chat vs parallel
 
@@ -90,7 +90,7 @@ Fork when:
 
 Prefer `Task` (`run_in_background: true`) with the recording session id and “do not start a second watcher.”
 
-If Task is unavailable, open a Cursor prompt deeplink with the session-id prompt plus `/annotate-session-start`.
+If Task is unavailable, open a Cursor prompt deeplink with the session-id prompt plus `/xannotate-session-start`.
 
 If the inferred repo differs and `move_agent_to_root` is available, switch before doing the work (same chat) or pass that root to the forked task.
 
@@ -99,7 +99,7 @@ If the inferred repo differs and `move_agent_to_root` is available, switch befor
 Use the host’s agent/task spawn if it exists. Otherwise tell the user to open a new chat and paste:
 
 ```
-Run skill /annotate-session-start
+Run skill /xannotate-session-start
 Session id: annotate-…
 ```
 
@@ -131,7 +131,7 @@ Ending the turn stops the loop and starts the 30-minute idle clock. If you miss 
 
 **Fallback** if `poll_agent_session` is missing: every 2 seconds call `list_agent_sessions`. If this listener disappeared, stop. You cannot receive queued handoffs without `poll_agent_session` — ask the user to refresh Annotate MCP.
 
-After a finished recording, `set_agent_session_title` to a short phrase of the latest implemented change, tell the user the task is done, and that you are polling for new session recordings. If this session ends, they should run `/annotate-session-start` again here. Do not say the listener is still registered, or to click this chat’s title in Annotate — a stopped chat is unregistered.
+After a finished recording, `set_agent_session_title` to a short phrase of the latest implemented change, tell the user the task is done, and that you are polling for new session recordings. If this session ends, they should run `/xannotate-session-start` again here. Do not say the listener is still registered, or to click this chat’s title in Annotate — a stopped chat is unregistered.
 
 Do not treat that status sentence as the end of work — call `poll_agent_session` after it. Ending the turn without polling shows this chat disconnected after 90 seconds.
 
@@ -141,7 +141,7 @@ An Annotate MCP that has `list_sessions` but not the listener tools (`register_a
 
 1. Stop and tell the user which tools are missing.
 2. Point them to `https://xannotate.com/mcp/install.md`.
-3. Install, update or replace the host's `annotate-session` entry only after the user says yes, and show the exact command or config change first. Never overwrite an existing entry without asking.
-4. Once it is set up, reload MCP and confirm `register_agent_session` works (not only `list_sessions`). Then run `/annotate-session-start`.
+3. Install, update or replace the host's `xannotate-session` entry only after the user says yes, and show the exact command or config change first. Never overwrite an existing entry without asking.
+4. Once it is set up, reload MCP and confirm `register_agent_session` works (not only `list_sessions`). Then run `/xannotate-session-start`.
 
 Do not invent session contents.

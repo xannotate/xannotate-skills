@@ -4,27 +4,29 @@ Public [skills.sh](https://skills.sh) package for Annotate recording handoff.
 
 ## Skill
 
-- `annotate-session-start` — `/annotate-session-start` registers this chat as a live listener, runs any included recording id, then polls every 2 seconds via `poll_agent_session` for recordings the user hands off from Annotate. Install **globally**. Do not end the turn while registered.
+- `xannotate-session-start` — `/xannotate-session-start` registers this chat as a live listener, runs any included recording id, then polls every 2 seconds via `poll_agent_session` for recordings the user hands off from Annotate. Install **globally**. Do not end the turn while registered.
 
 ## Install
 
 Install **globally** so every project can pick up recordings:
 
 ```bash
-npx skills add xannotate/xannotate-skills --skill annotate-session-start -g
+npx skills add xannotate/xannotate-skills --skill xannotate-session-start -g
 ```
 
 Non-interactive:
 
 ```bash
-npx skills add xannotate/xannotate-skills --skill annotate-session-start -g -y
+npx skills add xannotate/xannotate-skills --skill xannotate-session-start -g -y
 ```
 
-Then run `/annotate-session-start` (or paste the Session hand off prompt from the Annotate session-saved popup).
+Then run `/xannotate-session-start` (or paste the Session hand off prompt from the Annotate session-saved popup).
+
+This skill used to be `annotate-session-start`, and the MCP servers `annotate-session` and `annotate-session-remote`. Annotate's prompts now open with `/xannotate-session-start` (Codex: `$xannotate-session-start`), so install the skill under the new name and remove the old `annotate-session-start` folder from your agent's skills folder. Plugin users get the new names with the plugin update; in Codex, run `codex mcp login xannotate-session-remote` again.
 
 ## Plugin (Claude Code, Codex and Cursor)
 
-This repo is also a plugin, `xannotate`. It bundles the `annotate-session-start` skill and Annotate's remote MCP server (`annotate-session-remote`, `https://realtime.xannotate.com/mcp`), which signs in through the browser. It has no hooks. The local `annotate-session` server comes with the Annotate desktop app, not with the plugin.
+This repo is also a plugin, `xannotate`. It bundles the `xannotate-session-start` skill and Annotate's remote MCP server (`xannotate-session-remote`, `https://realtime.xannotate.com/mcp`), which signs in through the browser. It has no hooks. The local `xannotate-session` server comes with the Annotate desktop app, not with the plugin.
 
 Claude Code:
 
@@ -45,27 +47,27 @@ Codex:
 ```bash
 codex plugin marketplace add xannotate/xannotate-skills
 codex plugin add xannotate@xannotate
-codex mcp login annotate-session-remote
+codex mcp login xannotate-session-remote
 ```
 
 Cursor: install **Annotate** from the Cursor Marketplace.
 
-Files: `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (Claude Code), `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` (Codex), `.cursor-plugin/plugin.json` (Cursor), `.mcp.json` (Claude Code and Codex, needs `"type": "http"` for Claude Code), `mcp.json` (Cursor, `url` only), `assets/icon.png`. Codex and Cursor need the skill folder itself in `skills` (`./annotate-session-start`); `./` finds no skill in either. Cursor also lists a plugin installed in Claude Code, so one installed in both shows twice there. The skill is manual-only: `disable-model-invocation: true` in `SKILL.md` (Claude Code, Cursor) and `annotate-session-start/agents/openai.yaml` (Codex) keep agents from starting it on their own, so it runs only when the user types it. Keep the two MCP files and the three manifests' `version` in step. Check with `claude plugin validate . --strict`.
+Files: `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (Claude Code), `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` (Codex), `.cursor-plugin/plugin.json` (Cursor), `.mcp.json` (Claude Code and Codex, needs `"type": "http"` for Claude Code), `mcp.json` (Cursor, `url` only), `assets/icon.png`. Codex and Cursor need the skill folder itself in `skills` (`./xannotate-session-start`); `./` finds no skill in either. Cursor also lists a plugin installed in Claude Code, so one installed in both shows twice there. The skill is manual-only: `disable-model-invocation: true` in `SKILL.md` (Claude Code, Cursor) and `xannotate-session-start/agents/openai.yaml` (Codex) keep agents from starting it on their own, so it runs only when the user types it. Keep the two MCP files and the three manifests' `version` in step. Check with `claude plugin validate . --strict`.
 
 ## What it includes
 
-- [`annotate-session-start/SKILL.md`](annotate-session-start/SKILL.md)
-- [`annotate-session-start/reference.md`](annotate-session-start/reference.md)
+- [`xannotate-session-start/SKILL.md`](xannotate-session-start/SKILL.md)
+- [`xannotate-session-start/reference.md`](xannotate-session-start/reference.md)
 
-Requires [Annotate MCP](https://xannotate.com/mcp/install.md) (`annotate-session`) and the Annotate desktop app for live handoff.
+Requires [Annotate MCP](https://xannotate.com/mcp/install.md) (`xannotate-session`) and the Annotate desktop app for live handoff.
 
 ## Versioning
 
-`annotate-session-start/SKILL.md` carries `metadata.version` (a whole number). The Annotate app requires a minimum (`ANNOTATE_SESSION_START_SKILL_VERSION`) and warns beside the agent picker when an installed copy is older, or has no version. When an app release needs new skill behavior:
+`xannotate-session-start/SKILL.md` carries `metadata.version` (a whole number). The Annotate app requires a minimum (`XANNOTATE_SESSION_START_SKILL_VERSION`) and warns beside the agent picker when an installed copy is older, or has no version. When an app release needs new skill behavior:
 
-1. Bump `metadata.version` here and in annotate-ui's `public/skills/annotate-session-start/SKILL.md`.
+1. Bump `metadata.version` here and in annotate-ui's `public/skills/xannotate-session-start/SKILL.md`.
 2. Merge to `main` (skills.sh installs from `main`).
-3. Then raise `ANNOTATE_SESSION_START_SKILL_VERSION` in the app to match.
+3. Then raise `XANNOTATE_SESSION_START_SKILL_VERSION` in the app to match.
 
 ## Publish
 

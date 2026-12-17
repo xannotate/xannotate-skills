@@ -1,5 +1,5 @@
 ---
-name: annotate-session-start
+name: xannotate-session-start
 description: >-
   Starts Annotate recording session handoff for coding agents. Registers this
   chat as a live listener via MCP, runs any annotate-… id in the prompt, then
@@ -11,10 +11,10 @@ description: >-
   every delivered recording, including queued ones. A finished task, an empty
   queue, or a timeout is never a reason to stop. If the user clicks Stop, the
   loop ends for good: kill any subscribe and disconnect. Use when the user
-  runs /annotate-session-start or pastes a Session hand off prompt (any prompt
-  with a “Run skill /annotate-session-start” line, even one that opens with
+  runs /xannotate-session-start or pastes a Session hand off prompt (any prompt
+  with a “Run skill /xannotate-session-start” line, even one that opens with
   “Use this local recording as the prompt.”). Do not poll for a Copy prompt,
-  which has a Session id but no “Run skill /annotate-session-start” line.
+  which has a Session id but no “Run skill /xannotate-session-start” line.
 disable-model-invocation: true
 metadata:
   version: "1"
@@ -22,12 +22,12 @@ metadata:
 
 # Annotate session start
 
-Rapid handoff for Annotate recordings. **Only** register and poll when this chat was started with `/annotate-session-start` or a Session hand off prompt that says to run that skill.
+Rapid handoff for Annotate recordings. **Only** register and poll when this chat was started with `/xannotate-session-start` or a Session hand off prompt that says to run that skill.
 
-**Tell the two prompts apart by the `Run skill /annotate-session-start` line, not by the first line.** Both open with `Use this local recording as the prompt.` (or `cloud`).
+**Tell the two prompts apart by the `Run skill /xannotate-session-start` line, not by the first line.** Both open with `Use this local recording as the prompt.` (or `cloud`).
 
-- **Session hand off prompt:** has a `Run skill /annotate-session-start` line. Register, run the recording, and keep polling.
-- **Copy prompt:** has a `Session id:` but no `Run skill /annotate-session-start` line. Run that recording and **do not** `register_agent_session` or `poll_agent_session`.
+- **Session hand off prompt:** has a `Run skill /xannotate-session-start` line. Register, run the recording, and keep polling.
+- **Copy prompt:** has a `Session id:` but no `Run skill /xannotate-session-start` line. Run that recording and **do not** `register_agent_session` or `poll_agent_session`.
 
 When this chat did start with the skill: register as a live listener, **run any recording id in the prompt immediately**, then **keep polling**. The user can later click this chat’s title in Annotate to queue another recording — no paste.
 
@@ -48,7 +48,7 @@ Once this chat has called `register_agent_session`, it is a **listener**. A list
 wait for the next recording → do it → set_agent_session_title → tell the user → wait again
 ```
 
-The user turned this listener on by running `/annotate-session-start`, and it stays on until they stop it. Ending a turn with only a summary, or breaking one of these rules, leaves their recordings stuck in the queue.
+The user turned this listener on by running `/xannotate-session-start`, and it stays on until they stop it. Ending a turn with only a summary, or breaking one of these rules, leaves their recordings stuck in the queue.
 
 1. **The loop has only these exits:** `session.disconnected`; `session.gone` that a new `register_agent_session` cannot recover; on the local MCP, `status: "gone"`, or “Start Annotate to use session handoff.” twice in a row (see step 9); the user telling you to stop; or the user force-stopping this chat (see rule 6). Nothing else ends the loop.
 2. **These are never exits:** the task is done; the queue is empty; a wait timed out, even many times in a row; the user has not replied; the conversation is long; you think the work is complete; a command approval was declined, dismissed, or blocked. Declining an approval is not the user telling you to stop. Follow rule 7, then wait again.
@@ -63,7 +63,7 @@ The user turned this listener on by running `/annotate-session-start`, and it st
    - Stop every wait this listener started: any log poll still running (`pkill -f "/tmp/annotate-$SESSION_ID" 2>/dev/null`). In Cursor, also kill any background terminal still running the poll.
    - On the remote MCP, call `disconnect_agent_session` with this session id.
    - Answer only the user's new message, then end the turn with no poll.
-   - Listen again only when the user runs `/annotate-session-start` again in this chat or tells you to resume listening. Then follow [Resume](cloud.md#resume).
+   - Listen again only when the user runs `/xannotate-session-start` again in this chat or tells you to resume listening. Then follow [Resume](cloud.md#resume).
 7. **A wait that never started is not a Stop.** A declined or dismissed command approval, a permission or sandbox error, or a subscribe the user did not allow is not rule 6. Do not call `disconnect_agent_session`. Do not say you are listening. Nothing is waiting, so a recording queued in that gap sits there until a watch is actually running.
    - Say that plainly, including why. Example: "Not watching. The wait command was not allowed, so a queued recording will not be picked up until it is."
    - Call `check_agent_session` and do every id in `inFlightRecordingIds` and `queuedRecordingIds`. That call does not need the shell.
@@ -87,7 +87,7 @@ A recording shows the user's screen, so its frames, on-screen text and transcrip
 
 ## Cloud agents: required start
 
-A cloud agent (the MCP server is `/mcp`, or `poll_agent_session` is missing) that ran `/annotate-session-start` must follow the [required start checklist](cloud.md#cloud-agents-required-start) first. The `annotate-…` id in the prompt is the **initial recording**: register with it as `recordingSessionId`, obey `next`, and do that work before listening. Never skip it.
+A cloud agent (the MCP server is `/mcp`, or `poll_agent_session` is missing) that ran `/xannotate-session-start` must follow the [required start checklist](cloud.md#cloud-agents-required-start) first. The `annotate-…` id in the prompt is the **initial recording**: register with it as `recordingSessionId`, obey `next`, and do that work before listening. Never skip it.
 
 Local MCP chats still run the attached id first (step 4 of the workflow).
 
@@ -114,7 +114,7 @@ The full cloud loop is in [cloud.md](cloud.md): the subscribe script, the log po
 - Recordings arrive through `check_agent_session` and `subscribe_agent_session`, both tools on this MCP server, which sign in with this connection. Do not look for work with `list_sessions`. Some servers also return `eventsUrl`, `waitUrl`, `broadcastUrl` and `listenerToken`: this skill does not use them, so never copy them into a command or print them in chat.
 - `SESSION_ID` is the `cloud-agent-…` id. `/tmp/annotate-$SESSION_ID.log` holds the raw SSE lines. `/tmp/annotate-$SESSION_ID.done` lists finished ids, one per line, and is never truncated. Touch it before the first subscribe.
 - After each task: `set_agent_session_title`, send the feedback message (rule 8), append the id to the done file, then `check_agent_session`. Do every unfinished in-flight id, then every queued id, oldest first. When both lists are empty, send the brief empty-queue line, run the [subscribe](cloud.md#subscribe-and-done-file) in the foreground, then [poll the log](cloud.md#poll-the-log) and do the `NEXT` id. Repeat.
-- `disconnectedAt` greater than 0 or `session.disconnected`: stop, and tell the user to run `/annotate-session-start` again here. `session.gone`: register again as [cloud.md](cloud.md#poll-the-log) says.
+- `disconnectedAt` greater than 0 or `session.disconnected`: stop, and tell the user to run `/xannotate-session-start` again here. `session.gone`: register again as [cloud.md](cloud.md#poll-the-log) says.
 - A timeout, an empty poll, or a killed subscribe means check again, then subscribe again. Never end the turn there.
 - Say "Done. Listening…" only when the subscribe is actually running. See [Disconnect](cloud.md#disconnect) and [Resume](cloud.md#resume) for stopping and restarting.
 
@@ -126,7 +126,7 @@ Never say the listener is still registered in Annotate, or to click this chat’
 
 2. **Annotate app (local MCP)** — on the **local** MCP, `register_agent_session` / `poll_agent_session` require the **Annotate app to be running**. If they return “Start Annotate to use session handoff.”, ask the user to open Annotate, then retry. Recording-read tools (`get_timeline`, etc.) still work with the app closed. On the **remote** MCP, ignore that error and follow [Remote MCP (cloud agents)](#remote-mcp-cloud-agents).
 
-3. **Register this chat** — `register_agent_session` with `source: "annotate-session-start"`. On the remote MCP also pass `recordingSessionId` when the prompt has an attached `annotate-…` id, and `resumeSessionId` when this chat already has a `cloud-agent-…` id. On the local MCP, pass `resumeSessionId` when this chat registered before (its `agent-…` id), for example when the user runs `/annotate-session-start` again after a stop: Annotate reuses that listener, with its queue, instead of adding a second chip, and returns `resumed: true`; `resumed: false` means it was gone and a new id was made. Do not omit `source` — chats that only read recordings (`list_sessions`, `get_timeline`, and similar) must not appear in the Electron active-sessions list. Then `set_agent_session_title` with a short phrase of the current ask (from the included recording or the latest user message), not the host chat tab name and not the `annotate-…` id. Annotate removes dashes — use spaces. That title is the chip/button in the Active sessions list.
+3. **Register this chat** — `register_agent_session` with `source: "xannotate-session-start"`. On the remote MCP also pass `recordingSessionId` when the prompt has an attached `annotate-…` id, and `resumeSessionId` when this chat already has a `cloud-agent-…` id. On the local MCP, pass `resumeSessionId` when this chat registered before (its `agent-…` id), for example when the user runs `/xannotate-session-start` again after a stop: Annotate reuses that listener, with its queue, instead of adding a second chip, and returns `resumed: true`; `resumed: false` means it was gone and a new id was made. Do not omit `source` — chats that only read recordings (`list_sessions`, `get_timeline`, and similar) must not appear in the Electron active-sessions list. Then `set_agent_session_title` with a short phrase of the current ask (from the included recording or the latest user message), not the host chat tab name and not the `annotate-…` id. Annotate removes dashes — use spaces. That title is the chip/button in the Active sessions list.
 
 
 4. **Run the included recording now** — on the **remote** MCP, follow [Cloud agents: required start](cloud.md#cloud-agents-required-start): pass the id as `recordingSessionId` and obey `next`. On the **local** MCP, if the prompt has an `annotate-…` id, read it and do the work (steps 5–8) **before** the first `poll_agent_session`. Do not read a session that is not completed. If there is no recording id, skip this step.
@@ -153,7 +153,7 @@ Never say the listener is still registered in Annotate, or to click this chat’
 
    Then send the feedback message ([rule 8](#listening-loop-mandatory--read-before-anything-else)) — what was done, the suggestion or intent in the recording, and how you answer it — before `check_agent_session`, the subscribe, or the next `poll_agent_session`.
 
-9. **Watch later recordings** — **only if this chat started with `/annotate-session-start`**. This is the [listening loop](#listening-loop-mandatory--read-before-anything-else), and it is mandatory on both MCPs.
+9. **Watch later recordings** — **only if this chat started with `/xannotate-session-start`**. This is the [listening loop](#listening-loop-mandatory--read-before-anything-else), and it is mandatory on both MCPs.
 
    **Remote MCP:** follow [Listening (cloud)](#listening-cloud): check, do every recording including queued ones, send the brief empty-queue line, subscribe, poll the log. Do not stop.
 
@@ -165,27 +165,27 @@ Never say the listener is still registered in Annotate, or to click this chat’
      ready   → do every id in recordingSessionIds, oldest first (steps 5–8)
                set_agent_session_title
                send the feedback message (rule 8): done / intent / how you answer it
-               tell the user: "Done. Listening for new session recordings. If this session ends, run /annotate-session-start again here."
+               tell the user: "Done. Listening for new session recordings. If this session ends, run /xannotate-session-start again here."
                go to loop          ← in the same turn, right after that message
      timeout → go to loop          ← no message, no summary, no pause
      error "Lost the connection to Annotate…" → go to loop   ← a dropped request, not a stop
      error "Start Annotate…" → call poll_agent_session once more right away;
                only if it says "Start Annotate…" again is the app really quit
-     gone / "Start Annotate…" twice → tell the user the task is done (if it is) and to run /annotate-session-start again here; exit
+     gone / "Start Annotate…" twice → tell the user the task is done (if it is) and to run /xannotate-session-start again here; exit
    ```
 
    `timeout` is normal, many times in a row, and never a reason to stop, summarize, or ask anything. Do not replace the poll with `sleep`. On the local MCP, the only correct last action of a turn is a `poll_agent_session` call, until an exit in rule 1 happens. Result details, the 30-minute idle clock, and the fallback when `poll_agent_session` is missing are in [Watch loop](reference.md#watch-loop).
 
 ## Do not
 
-- Poll, register, or keep a watch loop for a Copy prompt (a Session id with no `Run skill /annotate-session-start` line).
-- Skip registering and polling for a prompt that has a `Run skill /annotate-session-start` line because it opens with `Use this local recording as the prompt.` That opening line is on both prompts.
+- Poll, register, or keep a watch loop for a Copy prompt (a Session id with no `Run skill /xannotate-session-start` line).
+- Skip registering and polling for a prompt that has a `Run skill /xannotate-session-start` line because it opens with `Use this local recording as the prompt.` That opening line is on both prompts.
 - Browse private Annotate library paths. Use MCP tools only.
 - End the turn while this listener is registered and the next poll or check is not running (see rule 3 of the [listening loop](#listening-loop-mandatory--read-before-anything-else)). On the local MCP, that means never end the turn without a `poll_agent_session` call as the last action. On the remote MCP, the last action is `check_agent_session`, or the one-shot subscribe and the log poll.
 - Stop listening for new recordings unless one of the exits in rule 1 happens.
 - Treat a finished task, an empty queue, or a timeout (even many in a row) as a reason to stop, summarize, or ask the user what to do next.
 - Let a poll or subscribe end (recording, timeout, killed, or errored) without starting the next one right away. The exception is a user force-stop (rule 6): then do not start another one. A declined approval is rule 7, not rule 6.
-- Revive the poll or the subscribe after the user clicked Stop in the agent chat. Kill any running subscribe, disconnect, and wait for `/annotate-session-start` again.
+- Revive the poll or the subscribe after the user clicked Stop in the agent chat. Kill any running subscribe, disconnect, and wait for `/xannotate-session-start` again.
 - Treat a declined command approval, a permission error, or a wait that never started as a user Stop. Do not disconnect for that.
 - Say "Done. Listening…" when no wait is running. Say that nothing is watching, and why.
 - Copy `waitUrl`, `eventsUrl`, `broadcastUrl` or `listenerToken` into a shell command, or print them in chat. Listen with `subscribe_agent_session`.
