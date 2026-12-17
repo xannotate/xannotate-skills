@@ -22,6 +22,27 @@ npx skills add xannotate/xannotate-skills --skill annotate-session-start -g -y
 
 Then run `/annotate-session-start` (or paste the Session hand off prompt from the Annotate session-saved popup).
 
+## Plugin (Claude Code and Cursor)
+
+This repo is also a plugin, `annotate`. It bundles the `annotate-session-start` skill and Annotate's remote MCP server (`annotate-session-remote`, `https://realtime.xannotate.com/mcp`), which signs in through the browser. It has no hooks. The local `annotate-session` server comes with the Annotate desktop app, not with the plugin.
+
+Claude Code:
+
+```
+/plugin install annotate --marketplace xannotate/xannotate-skills
+```
+
+or
+
+```bash
+claude plugin marketplace add xannotate/xannotate-skills
+claude plugin install annotate@xannotate
+```
+
+Cursor: install **Annotate** from the Cursor Marketplace.
+
+Files: `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (Claude Code), `.cursor-plugin/plugin.json` (Cursor), `.mcp.json` (Claude Code, needs `"type": "http"`), `mcp.json` (Cursor, `url` only), `assets/icon.png`. Keep the two MCP files and the two manifests' `version` in step. Check with `claude plugin validate . --strict`.
+
 ## What it includes
 
 - [`annotate-session-start/SKILL.md`](annotate-session-start/SKILL.md)
