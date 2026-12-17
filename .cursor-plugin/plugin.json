@@ -15,5 +15,7 @@
     "mcp"
   ],
   "logo": "assets/icon.png",
-  "skills": "./"
+  "skills": [
+    "./annotate-session-start"
+  ]
 }
