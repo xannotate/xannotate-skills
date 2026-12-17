@@ -50,7 +50,7 @@ codex mcp login annotate-session-remote
 
 Cursor: install **Annotate** from the Cursor Marketplace.
 
-Files: `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (Claude Code), `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` (Codex), `.cursor-plugin/plugin.json` (Cursor), `.mcp.json` (Claude Code and Codex, needs `"type": "http"` for Claude Code), `mcp.json` (Cursor, `url` only), `assets/icon.png`. Codex and Cursor need the skill folder itself in `skills` (`./annotate-session-start`); `./` finds no skill in either. Cursor also lists a plugin installed in Claude Code, so one installed in both shows twice there. Keep the two MCP files and the three manifests' `version` in step. Check with `claude plugin validate . --strict`.
+Files: `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (Claude Code), `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` (Codex), `.cursor-plugin/plugin.json` (Cursor), `.mcp.json` (Claude Code and Codex, needs `"type": "http"` for Claude Code), `mcp.json` (Cursor, `url` only), `assets/icon.png`. Codex and Cursor need the skill folder itself in `skills` (`./annotate-session-start`); `./` finds no skill in either. Cursor also lists a plugin installed in Claude Code, so one installed in both shows twice there. The skill is manual-only: `disable-model-invocation: true` in `SKILL.md` (Claude Code, Cursor) and `annotate-session-start/agents/openai.yaml` (Codex) keep agents from starting it on their own, so it runs only when the user types it. Keep the two MCP files and the three manifests' `version` in step. Check with `claude plugin validate . --strict`.
 
 ## What it includes
 

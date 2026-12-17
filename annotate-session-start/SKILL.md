@@ -15,6 +15,7 @@ description: >-
   with a “Run skill /annotate-session-start” line, even one that opens with
   “Use this local recording as the prompt.”). Do not poll for a Copy prompt,
   which has a Session id but no “Run skill /annotate-session-start” line.
+disable-model-invocation: true
 metadata:
   version: "1"
 ---
