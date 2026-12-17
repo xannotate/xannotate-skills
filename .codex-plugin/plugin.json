@@ -1,0 +1,35 @@
+{
+  "name": "annotate",
+  "version": "1.0.0",
+  "description": "Hand Annotate screen recordings to your coding agent: the /annotate-session-start skill, plus Annotate's remote MCP server for your cloud recordings.",
+  "author": {
+    "name": "xannotate",
+    "url": "https://xannotate.com"
+  },
+  "homepage": "https://xannotate.com",
+  "repository": "https://github.com/xannotate/xannotate-skills",
+  "license": "MIT",
+  "keywords": [
+    "annotate",
+    "screen-recording",
+    "handoff",
+    "mcp"
+  ],
+  "skills": [
+    "./annotate-session-start"
+  ],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Annotate",
+    "shortDescription": "Hand off screen recordings",
+    "longDescription": "Record your screen and voice with Annotate, then hand the recording to your coding agent. The /annotate-session-start skill makes this chat listen for recordings you send from Annotate, and Annotate's remote MCP server lets it read your cloud recordings: frames, transcript and timeline.",
+    "developerName": "xannotate",
+    "category": "Productivity",
+    "capabilities": [],
+    "websiteURL": "https://xannotate.com",
+    "privacyPolicyURL": "https://xannotate.com/privacy",
+    "termsOfServiceURL": "https://xannotate.com/terms",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}

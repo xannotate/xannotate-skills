@@ -22,7 +22,7 @@ npx skills add xannotate/xannotate-skills --skill annotate-session-start -g -y
 
 Then run `/annotate-session-start` (or paste the Session hand off prompt from the Annotate session-saved popup).
 
-## Plugin (Claude Code and Cursor)
+## Plugin (Claude Code, Codex and Cursor)
 
 This repo is also a plugin, `annotate`. It bundles the `annotate-session-start` skill and Annotate's remote MCP server (`annotate-session-remote`, `https://realtime.xannotate.com/mcp`), which signs in through the browser. It has no hooks. The local `annotate-session` server comes with the Annotate desktop app, not with the plugin.
 
@@ -39,9 +39,17 @@ claude plugin marketplace add xannotate/xannotate-skills
 claude plugin install annotate@xannotate
 ```
 
+Codex:
+
+```bash
+codex plugin marketplace add xannotate/xannotate-skills
+codex plugin add annotate@xannotate
+codex mcp login annotate-session-remote
+```
+
 Cursor: install **Annotate** from the Cursor Marketplace.
 
-Files: `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (Claude Code), `.cursor-plugin/plugin.json` (Cursor), `.mcp.json` (Claude Code, needs `"type": "http"`), `mcp.json` (Cursor, `url` only), `assets/icon.png`. Keep the two MCP files and the two manifests' `version` in step. Check with `claude plugin validate . --strict`.
+Files: `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (Claude Code), `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` (Codex), `.cursor-plugin/plugin.json` (Cursor), `.mcp.json` (Claude Code and Codex, needs `"type": "http"` for Claude Code), `mcp.json` (Cursor, `url` only), `assets/icon.png`. Codex needs the skill folder itself in `skills` (`./annotate-session-start`); `./` finds nothing there. Keep the two MCP files and the three manifests' `version` in step. Check with `claude plugin validate . --strict`.
 
 ## What it includes
 
