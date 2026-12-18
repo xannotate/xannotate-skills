@@ -13,6 +13,18 @@ Use this branch when `poll_agent_session` is not in the tool list, or the MCP se
 - Only cloud-synced recordings arrive. A local-only recording is never delivered. A recording that is still uploading stays queued until it is complete.
 - The remote server is already configured. Do not install or reconfigure MCP servers or skills here. If a listener tool is missing, tell the user (SKILL.md step 1).
 
+## Sign in
+
+The remote MCP requires authentication: the user signs in with their Annotate account, in the browser, once per agent. Until then the agent lists `xannotate-session-remote` as needing authentication, or shows none of its tools.
+
+1. Stop, and tell the user the cloud recording needs a sign-in and how to do it in this agent:
+   - **Claude Code:** run `/mcp`, pick `xannotate-session-remote` (`plugin:xannotate:xannotate-session-remote` from the plugin), and authenticate. In the Claude app: the `xannotate` plugin's page, then Connect.
+   - **Codex:** `codex mcp login xannotate-session-remote` in a terminal, then a new chat.
+   - **Cursor:** Settings, then the MCP or plugin page, then sign in on `xannotate-session-remote`.
+2. Once they say it is done, look for the tools again and go on with the same recording id.
+
+Never ask for a password, token or code in chat, and do not read a cloud recording through the local MCP or the Annotate library instead.
+
 ## Cloud agents: required start
 
 Do this first when this chat is a cloud agent (the MCP server is `/mcp`, or `poll_agent_session` is missing) and the prompt ran `/xannotate-session-start`.

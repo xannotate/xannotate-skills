@@ -8,12 +8,13 @@ description: >-
   user feedback before checking the queue, and end every turn by checking the
   queue, then subscribing or polling. If the user clicks Stop, disconnect.
   Use ONLY when the message has one of these Annotate lines: “Run skill
-  /xannotate-session-start” (a Session hand off prompt, even one that opens
-  with “Use this local recording as the prompt.”), “Handoff mode:
+  /xannotate-session-start” (a Session hand off prompt), “Handoff mode:
   coordinator” (Parallel tasks), or “Live role:” (Annotate Live); or when the
   user runs /xannotate-session-start ($xannotate-session-start in Codex).
   Never use it for anything else: not for a Copy prompt (a Session id with
   none of those lines), not for questions about Annotate or its recordings.
+  Cloud recordings require authentication: the user signs in to the
+  xannotate-session-remote MCP once.
 metadata:
   version: "1"
 ---
@@ -22,7 +23,7 @@ metadata:
 
 Rapid handoff for Annotate recordings. **Only** register and poll when this chat was started with `/xannotate-session-start` or a Session hand off prompt that says to run that skill.
 
-**Tell the two prompts apart by the `Run skill /xannotate-session-start` line, not by the first line.** Both open with `Use this local recording as the prompt.` (or `cloud`).
+**Tell the two prompts apart by the `Run skill /xannotate-session-start` line.** It is the first line of a hand off prompt; older Annotate versions put it lower, so look for it anywhere in the message. Both prompts have the line `Use this local recording as the prompt.` (or `cloud`).
 
 - **Session hand off prompt:** has a `Run skill /xannotate-session-start` line. Register, run the recording, and keep polling.
 - **Copy prompt:** has a `Session id:` but no `Run skill /xannotate-session-start` line. Run that recording and **do not** `register_agent_session` or `poll_agent_session`.
@@ -101,6 +102,8 @@ The later-session signal is Annotate MCP `poll_agent_session` on the local MCP, 
 
 Use this branch when `poll_agent_session` is not in the tool list, or the MCP server is the HTTP endpoint `/mcp`.
 
+**Requires authentication.** The remote MCP (`xannotate-session-remote`, also in the `xannotate` plugin) works only after the user signs in to it. If its tools are missing, or a call says it needs authentication, see [Sign in](cloud.md#sign-in) before you do anything else.
+
 Do not call `poll_agent_session`, and do not ask the user to start the Annotate app. Tools, register fields, and what gets delivered are in [Remote MCP setup](cloud.md#remote-mcp-setup).
 
 Startup is [Cloud agents: required start](cloud.md#cloud-agents-required-start). Do not subscribe until that checklist's read step is done.
@@ -120,7 +123,7 @@ Never say the listener is still registered in Annotate, or to click this chat’
 
 ## Workflow
 
-1. **Check the Annotate MCP tools** — try `list_sessions`. On the local MCP, also check that `register_agent_session` and `poll_agent_session` are in the tool list: an older Annotate MCP has the read tools but not the listener tools. If any are missing, **stop** and tell the user which ones, and point them to `https://xannotate.com/mcp/install.md`. Do not install, update or replace an MCP server entry, or edit an MCP config file, unless the user says yes; show them the exact command or change first. Once it is set up, reload MCP and retry. See [MCP missing or out of date](reference.md#mcp-missing-or-out-of-date). Do not invent session contents.
+1. **Check the Annotate MCP tools** — try `list_sessions`. On the local MCP, also check that `register_agent_session` and `poll_agent_session` are in the tool list: an older Annotate MCP has the read tools but not the listener tools. For a cloud recording, missing tools usually mean the user has not signed in yet: follow [Sign in](cloud.md#sign-in). Otherwise, if any are missing, **stop** and tell the user which ones, and point them to `https://xannotate.com/mcp/install.md`. Do not install, update or replace an MCP server entry, or edit an MCP config file, unless the user says yes; show them the exact command or change first. Once it is set up, reload MCP and retry. See [MCP missing or out of date](reference.md#mcp-missing-or-out-of-date). Do not invent session contents.
 
 2. **Annotate app (local MCP)** — on the **local** MCP, `register_agent_session` / `poll_agent_session` require the **Annotate app to be running**. If they return “Start Annotate to use session handoff.”, ask the user to open Annotate, then retry. Recording-read tools (`get_timeline`, etc.) still work with the app closed. On the **remote** MCP, ignore that error and follow [Remote MCP (cloud agents)](#remote-mcp-cloud-agents).
 
@@ -177,7 +180,7 @@ Never say the listener is still registered in Annotate, or to click this chat’
 ## Do not
 
 - Poll, register, or keep a watch loop for a Copy prompt (a Session id with no `Run skill /xannotate-session-start` line).
-- Skip registering and polling for a prompt that has a `Run skill /xannotate-session-start` line because it opens with `Use this local recording as the prompt.` That opening line is on both prompts.
+- Skip registering and polling for a prompt that has a `Run skill /xannotate-session-start` line because it also says `Use this local recording as the prompt.` That line is on both prompts.
 - Browse private Annotate library paths. Use MCP tools only.
 - End the turn while this listener is registered and the next poll or check is not running (see rule 3 of the [listening loop](#listening-loop-mandatory--read-before-anything-else)). On the local MCP, that means never end the turn without a `poll_agent_session` call as the last action. On the remote MCP, the last action is `check_agent_session`, or the one-shot subscribe and the log poll.
 - Stop listening for new recordings unless one of the exits in rule 1 happens.
