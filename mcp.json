@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "xannotate-session-remote": {
-      "url": "https://realtime.xannotate.com/mcp"
+      "url": "https://realtime-staging.xannotate.com/mcp"
     }
   }
 }
