@@ -1,21 +1,19 @@
 ---
 name: xannotate-session-start
 description: >-
-  Starts Annotate recording session handoff for coding agents. Registers this
-  chat as a live listener via MCP, runs any annotate-… id in the prompt, then
-  keeps watching for recordings the user hands off until the user stops it. Polling alone keeps the listener connected. Once registered, stay
-  in the listening loop until disconnected: after each recording, send the
-  user feedback (what was done, the recording's intent, how you answer it)
-  before checking the queue; every turn ends by checking the queue, then
-  subscribing and polling when it is empty (with a brief line first). Do
-  every delivered recording, including queued ones. A finished task, an empty
-  queue, or a timeout is never a reason to stop. If the user clicks Stop, the
-  loop ends for good: kill any subscribe and disconnect. Use when the user
-  runs /xannotate-session-start or pastes a Session hand off prompt (any prompt
-  with a “Run skill /xannotate-session-start” line, even one that opens with
-  “Use this local recording as the prompt.”). Do not poll for a Copy prompt,
-  which has a Session id but no “Run skill /xannotate-session-start” line.
-disable-model-invocation: true
+  Starts Annotate recording session handoff: registers this chat as a live
+  listener via the Annotate MCP, runs the annotate-… id in the prompt, then
+  keeps watching for recordings the user hands off until the user stops it.
+  Once registered, stay in the listening loop: after each recording, give the
+  user feedback before checking the queue, and end every turn by checking the
+  queue, then subscribing or polling. If the user clicks Stop, disconnect.
+  Use ONLY when the message has one of these Annotate lines: “Run skill
+  /xannotate-session-start” (a Session hand off prompt, even one that opens
+  with “Use this local recording as the prompt.”), “Handoff mode:
+  coordinator” (Parallel tasks), or “Live role:” (Annotate Live); or when the
+  user runs /xannotate-session-start ($xannotate-session-start in Codex).
+  Never use it for anything else: not for a Copy prompt (a Session id with
+  none of those lines), not for questions about Annotate or its recordings.
 metadata:
   version: "1"
 ---
