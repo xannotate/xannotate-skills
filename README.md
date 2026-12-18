@@ -24,6 +24,8 @@ Then run `/xannotate-session-start` (or paste the Session hand off prompt from t
 
 This skill used to be `annotate-session-start`, and the MCP servers `annotate-session` and `annotate-session-remote`. Annotate's hand off prompts now open with `Run skill /xannotate-session-start`, so install the skill under the new name and remove the old `annotate-session-start` folder from your agent's skills folder. Plugin users get the new names with the plugin update; in Codex, run `codex mcp login xannotate-session-remote` again.
 
+The old `annotate-session-start` folder stays here for now, unchanged, only because Annotate versions from before the rename (Windows, and Macs that haven't updated) still install it by that name. The plugin doesn't include it. Don't install it with a current Annotate, and don't edit it. Remove it once the Windows app with the new name is live in the Microsoft Store.
+
 ## Plugin (Claude Code, Codex and Cursor)
 
 This repo is also a plugin, `xannotate`. It bundles the `xannotate-session-start` skill and Annotate's remote MCP server (`xannotate-session-remote`, `https://realtime.xannotate.com/mcp`), which requires authentication: sign in once per agent, through the browser. It has no hooks. The local `xannotate-session` server comes with the Annotate desktop app, not with the plugin.
