@@ -22,11 +22,11 @@ npx skills add xannotate/xannotate-skills --skill xannotate-session-start -g -y
 
 Then run `/xannotate-session-start` (or paste the Session hand off prompt from the Annotate session-saved popup).
 
-This skill used to be `annotate-session-start`, and the MCP servers `annotate-session` and `annotate-session-remote`. Annotate's prompts now open with `/xannotate-session-start` (Codex: `$xannotate-session-start`), so install the skill under the new name and remove the old `annotate-session-start` folder from your agent's skills folder. Plugin users get the new names with the plugin update; in Codex, run `codex mcp login xannotate-session-remote` again.
+This skill used to be `annotate-session-start`, and the MCP servers `annotate-session` and `annotate-session-remote`. Annotate's hand off prompts now open with `Run skill /xannotate-session-start`, so install the skill under the new name and remove the old `annotate-session-start` folder from your agent's skills folder. Plugin users get the new names with the plugin update; in Codex, run `codex mcp login xannotate-session-remote` again.
 
 ## Plugin (Claude Code, Codex and Cursor)
 
-This repo is also a plugin, `xannotate`. It bundles the `xannotate-session-start` skill and Annotate's remote MCP server (`xannotate-session-remote`, `https://realtime.xannotate.com/mcp`), which signs in through the browser. It has no hooks. The local `xannotate-session` server comes with the Annotate desktop app, not with the plugin.
+This repo is also a plugin, `xannotate`. It bundles the `xannotate-session-start` skill and Annotate's remote MCP server (`xannotate-session-remote`, `https://realtime.xannotate.com/mcp`), which requires authentication: sign in once per agent, through the browser. It has no hooks. The local `xannotate-session` server comes with the Annotate desktop app, not with the plugin.
 
 Claude Code:
 
@@ -42,6 +42,8 @@ claude plugin marketplace add xannotate/xannotate-skills
 claude plugin install xannotate@xannotate
 ```
 
+Then run `/mcp` and authenticate `plugin:xannotate:xannotate-session-remote`.
+
 Codex:
 
 ```bash
@@ -50,7 +52,7 @@ codex plugin add xannotate@xannotate
 codex mcp login xannotate-session-remote
 ```
 
-Cursor: install **Annotate** from the Cursor Marketplace.
+Cursor: install **Annotate** from the Cursor Marketplace, then sign in to `xannotate-session-remote` in its MCP settings.
 
 Files: `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (Claude Code), `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` (Codex), `.cursor-plugin/plugin.json` (Cursor), `.mcp.json` (Claude Code and Codex, needs `"type": "http"` for Claude Code), `mcp.json` (Cursor, `url` only), `assets/icon.png`. Codex and Cursor need the skill folder itself in `skills` (`./xannotate-session-start`); `./` finds no skill in either. Cursor also lists a plugin installed in Claude Code, so one installed in both shows twice there. The skill starts on its own only for an Annotate prompt: its description limits it to a message with a `Run skill /xannotate-session-start`, `Handoff mode: coordinator` or `Live role:` line, or the typed command. It is not manual-only, because Claude Code does not run a `/command` inside pasted text, so a pasted hand off prompt could not start a manual-only skill there. Keep the two MCP files and the three manifests' `version` in step. Check with `claude plugin validate . --strict`.
 
