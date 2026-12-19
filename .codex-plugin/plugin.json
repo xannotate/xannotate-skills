@@ -1,7 +1,7 @@
 {
   "name": "xannotate",
-  "version": "1.2.1",
-  "description": "Hand Annotate screen recordings to your coding agent: the /xannotate-session-start skill, plus Annotate's remote MCP server for your cloud recordings (requires sign-in).",
+  "version": "1.2.2",
+  "description": "Hand Annotate screen recordings to your coding agent: the /xannotate-session-start skill, plus Annotate's remote MCP server for your cloud recordings (requires sign-in). Needs the Annotate desktop app for Mac or Windows, from xannotate.com.",
   "author": {
     "name": "xannotate",
     "url": "https://xannotate.com"
@@ -16,19 +16,26 @@
     "mcp"
   ],
   "skills": [
-    "./xannotate-session-start"
+    "./xannotate-session-start",
+    "./xannotate-help"
   ],
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "xannotate",
     "shortDescription": "Hand off screen recordings",
-    "longDescription": "Record your screen and voice with Annotate, then hand the recording to your coding agent. The /xannotate-session-start skill makes this chat listen for recordings you send from Annotate, and Annotate's remote MCP server lets it read your cloud recordings: frames, transcript and timeline.",
+    "longDescription": "Record your screen and voice with Annotate, then hand the recording to your coding agent. The /xannotate-session-start skill makes this chat listen for recordings you send from Annotate, and Annotate's remote MCP server lets it read your cloud recordings: frames, transcript and timeline. To make recordings you need the Annotate desktop app for Mac or Windows, from xannotate.com.",
     "developerName": "xannotate",
     "category": "Productivity",
     "capabilities": [],
     "websiteURL": "https://xannotate.com",
+    "supportURL": "https://github.com/xannotate/xannotate-skills/issues",
     "privacyPolicyURL": "https://xannotate.com/privacy",
     "termsOfServiceURL": "https://xannotate.com/terms",
+    "defaultPrompt": [
+      "What is Annotate, and how do I get started?",
+      "Summarize what I asked for in my latest Annotate recording.",
+      "List my Annotate recordings."
+    ],
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png"
   }

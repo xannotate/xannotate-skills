@@ -1,14 +1,17 @@
 {
   "name": "xannotate",
   "displayName": "xannotate",
-  "version": "1.2.1",
-  "description": "Hand Annotate screen recordings to your coding agent: the /xannotate-session-start skill, plus Annotate's remote MCP server for your cloud recordings (requires sign-in).",
+  "version": "1.2.2",
+  "description": "Hand Annotate screen recordings to your coding agent: the /xannotate-session-start skill, plus Annotate's remote MCP server for your cloud recordings (requires sign-in). Needs the Annotate desktop app for Mac or Windows, from xannotate.com.",
   "author": {
     "name": "xannotate",
     "url": "https://xannotate.com"
   },
   "homepage": "https://xannotate.com",
+  "documentationUrl": "https://github.com/xannotate/xannotate-skills#readme",
+  "supportUrl": "https://github.com/xannotate/xannotate-skills/issues",
   "privacyPolicyUrl": "https://xannotate.com/privacy",
+  "termsOfServiceUrl": "https://xannotate.com/terms",
   "repository": "https://github.com/xannotate/xannotate-skills",
   "license": "MIT",
   "keywords": [
@@ -18,7 +21,8 @@
     "mcp"
   ],
   "skills": [
-    "./xannotate-session-start"
+    "./xannotate-session-start",
+    "./xannotate-help"
   ],
   "icon": "./assets/icon.png"
 }
