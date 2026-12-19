@@ -1,6 +1,6 @@
 {
   "name": "xannotate",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Hand Annotate screen recordings to your coding agent: the /xannotate-session-start skill, plus Annotate's remote MCP server for your cloud recordings (requires sign-in). Needs the Annotate desktop app for Mac or Windows, from xannotate.com.",
   "author": {
     "name": "xannotate"
