@@ -1,50 +1,32 @@
-# xannotate-skills
+# Annotate for coding agents
 
-Public [skills.sh](https://skills.sh) package for Annotate recording handoff.
+[Annotate](https://xannotate.com) records your screen, your voice and what you point at or draw. This plugin, `xannotate`, lets your coding agent read those recordings, so you can show a bug or a change instead of typing it out.
 
-## Skill
+It works in Claude Code, Codex and Cursor.
 
-- `xannotate-session-start` — `/xannotate-session-start` registers this chat as a live listener, runs any included recording id, then polls every 2 seconds via `poll_agent_session` for recordings the user hands off from Annotate. Install **globally**. Do not end the turn while registered.
+**You need the Annotate desktop app to make recordings. [Download it for Mac or Windows](https://xannotate.com/#download).**
+
+## What you can do
+
+- **Hand off a recording.** Record in Annotate, choose your agent, and the agent reads the recording and does what you asked for.
+- **Keep a chat listening.** Run `/xannotate-session-start` (`$xannotate-session-start` in Codex) and the chat picks up each new recording you hand off, until you stop it.
+- **Ask about a recording.** For example: "Summarize what I asked for in my latest Annotate recording" or "Show the frames where the menu flickers".
+
+## What you need
+
+- The Annotate desktop app, to make recordings: [download it](https://xannotate.com/#download) for Mac (Apple silicon) or Windows
+- An Annotate account, for cloud recordings. Cloud is off until you turn it on for a recording.
 
 ## Install
 
-Install **globally** so every project can pick up recordings:
-
-```bash
-npx skills add xannotate/xannotate-skills --skill xannotate-session-start -g
-```
-
-Non-interactive:
-
-```bash
-npx skills add xannotate/xannotate-skills --skill xannotate-session-start -g -y
-```
-
-Then run `/xannotate-session-start` (or paste the Session hand off prompt from the Annotate session-saved popup).
-
-This skill used to be `annotate-session-start`, and the MCP servers `annotate-session` and `annotate-session-remote`. Annotate's hand off prompts now open with `Run skill /xannotate-session-start`, so install the skill under the new name and remove the old `annotate-session-start` folder from your agent's skills folder. Plugin users get the new names with the plugin update; in Codex, run `codex mcp login xannotate-session-remote` again.
-
-The old `annotate-session-start` folder stays here for now, unchanged, only because Annotate versions from before the rename (Windows, and Macs that haven't updated) still install it by that name. The plugin doesn't include it. Don't install it with a current Annotate, and don't edit it. Remove it once the Windows app with the new name is live in the Microsoft Store.
-
-## Plugin (Claude Code, Codex and Cursor)
-
-This repo is also a plugin, `xannotate`. It bundles the `xannotate-session-start` skill and Annotate's remote MCP server (`xannotate-session-remote`, `https://realtime.xannotate.com/mcp`), which requires authentication: sign in once per agent, through the browser. It has no hooks. The local `xannotate-session` server comes with the Annotate desktop app, not with the plugin.
-
 Claude Code:
-
-```
-/plugin marketplace add xannotate/xannotate-skills
-/plugin install xannotate@xannotate
-```
-
-or
 
 ```bash
 claude plugin marketplace add xannotate/xannotate-skills
 claude plugin install xannotate@xannotate
 ```
 
-Then run `/mcp` and authenticate `plugin:xannotate:xannotate-session-remote`.
+Then run `/mcp` and sign in to `plugin:xannotate:xannotate-session-remote`.
 
 Codex:
 
@@ -54,29 +36,37 @@ codex plugin add xannotate@xannotate
 codex mcp login xannotate-session-remote
 ```
 
-Cursor: install **Annotate** from the Cursor Marketplace, then sign in to `xannotate-session-remote` in its MCP settings.
+Cursor: in the Annotate app, choose **Install cloud plugin**, then sign in to `xannotate-session-remote` in Cursor's MCP settings.
 
-Files: `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (Claude Code), `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` (Codex), `.cursor-plugin/plugin.json` (Cursor), `.mcp.json` (Claude Code and Codex, needs `"type": "http"` for Claude Code), `mcp.json` (Cursor, `url` only), `assets/icon.png`. Codex and Cursor need the skill folder itself in `skills` (`./xannotate-session-start`); `./` finds no skill in either. Cursor also lists a plugin installed in Claude Code, so one installed in both shows twice there. The skill starts on its own only for an Annotate prompt: its description limits it to a message with a `Run skill /xannotate-session-start`, `Handoff mode: coordinator` or `Live role:` line, or the typed command. It is not manual-only, because Claude Code does not run a `/command` inside pasted text, so a pasted hand off prompt could not start a manual-only skill there. Keep the two MCP files and the three manifests' `version` in step. Check with `claude plugin validate . --strict`.
+To install only the skill, without the plugin:
 
-## What it includes
+```bash
+npx skills add xannotate/xannotate-skills --skill xannotate-session-start -g
+```
 
-- [`xannotate-session-start/SKILL.md`](xannotate-session-start/SKILL.md)
-- [`xannotate-session-start/reference.md`](xannotate-session-start/reference.md)
+## What's inside
 
-Requires [Annotate MCP](https://xannotate.com/mcp/install.md) (`xannotate-session`) and the Annotate desktop app for live handoff.
+- **The `xannotate-session-start` skill.** It tells the agent how to read a recording and how to listen for the next one. It starts only when you run it, or when you paste a prompt that Annotate made for a hand off, Parallel tasks or Annotate Live.
+- **The `xannotate-help` skill.** It explains what Annotate is and where to download it, when you ask.
+- **Annotate's remote MCP server**, `xannotate-session-remote`, at `https://realtime.xannotate.com/mcp`. You sign in once per agent, in the browser.
 
-## Versioning
+There are no hooks, and the plugin installs no other packages. Recordings that stay on your computer are read through a separate local server, `xannotate-session`, which comes with the desktop app.
 
-`xannotate-session-start/SKILL.md` carries `metadata.version` (a whole number). The Annotate app requires a minimum (`XANNOTATE_SESSION_START_SKILL_VERSION`) and warns beside the agent picker when an installed copy is older, or has no version. When an app release needs new skill behavior:
+## What it reads, sends and runs
 
-1. Bump `metadata.version` here and in annotate-ui's `public/skills/xannotate-session-start/SKILL.md`.
-2. Merge to `main` (skills.sh installs from `main`).
-3. Then raise `XANNOTATE_SESSION_START_SKILL_VERSION` in the app to match.
+- **Reads:** the cloud recordings in your own Annotate account: frames, transcript, timeline, and files you attached. Your agent receives what it reads, so its provider's privacy terms apply too.
+- **Sends to Annotate:** a short chat title, whether the chat is idle or working, and the progress of each recording. Annotate shows these in its list of listening chats.
+- **Runs on your computer:** nothing of its own. Listening uses only Annotate's MCP tools, with no shell commands, no files and no tokens passed to the agent.
+- **Does not** delete or change your recordings.
 
-## Publish
+Cloud recordings are deleted automatically after the time your plan allows. See the [privacy policy](https://xannotate.com/privacy) and [terms](https://xannotate.com/terms).
 
-1. Push to `https://github.com/xannotate/xannotate-skills.git`.
-2. Install once with the command above.
-3. skills.sh lists the skill from install telemetry.
+## Stop listening
 
-Docs: https://skills.sh/docs
+Press Stop in the chat, or tell the agent to stop. It starts again only when you run `/xannotate-session-start`.
+
+## Help
+
+Open an issue at [github.com/xannotate/xannotate-skills/issues](https://github.com/xannotate/xannotate-skills/issues). Leave out private recordings and sign-in details, since issues are public.
+
+Upgrading from `annotate-session-start`? Remove that folder from your agent's skills folder. In Codex, run `codex mcp login xannotate-session-remote` again.

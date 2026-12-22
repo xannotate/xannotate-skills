@@ -27,7 +27,7 @@ For every recording with mode coordinator, all at once, without waiting for one 
    - "End with: what you did, what the recording asked for, how your work answers it, anything left for the user, and a short title phrase of the change (spaces, no dashes)."
 5. **Say where it went** in one line ("Sent to Fix footer spacing (same footer files).", "Started Add pen color picker."), update the [worker map](workers.md#the-worker-map), and **listen again** right away. Do not answer or implement anything in this chat.
 
-Keep a short list in this chat: recording id → worker, next to the worker map from workers.md. On the remote MCP the done file still lists finished ids; an id goes in it when its worker finishes, not when it is handed over.
+Keep a short list in this chat: recording id → worker, next to the worker map from workers.md. On the remote MCP, an id goes on the [finished list](cloud.md#check-then-subscribe) when its worker finishes, not when it is handed over.
 
 ## While workers run
 
@@ -41,7 +41,7 @@ Relay it the moment you see it, before the next poll or subscribe:
 1. `set_recording_status` with `status: "done"`, or `"failed"` with the reason if the worker could not do it. A recording you stopped on purpose (the user asked, or a newer recording replaced it) is `failed` too.
 2. `set_agent_session_title` with the worker's title phrase. The chip shows the latest finished change. If that phrase reads clearly better than the sub-chat's current name, rename the sub-chat too ([workers.md](workers.md#name-the-sub-chat-after-its-task), step 3).
 3. The rule 8 feedback in this chat: what was done, what the recording asked for, how it answers it. Say which sub-chat did it, so the user can open it.
-4. On the remote MCP, append the id to the done file.
+4. On the remote MCP, add the id to the finished list.
 5. Back to the loop: poll (short while other workers are out) or check and subscribe.
 
 If a worker is waiting on the user (a question, an approval), say so in the feedback and name the sub-chat, keep its recording `in_progress`, and keep listening. Report it done once the worker finishes.
