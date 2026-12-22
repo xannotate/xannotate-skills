@@ -16,7 +16,7 @@ description: >-
   Cloud recordings require authentication: the user signs in to the
   xannotate-session-remote MCP once.
 metadata:
-  version: "1"
+  version: "2"
 ---
 
 # Annotate session start
