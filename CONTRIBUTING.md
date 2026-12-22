@@ -14,11 +14,13 @@ The old `annotate-session-start` folder stays here for now, unchanged, only beca
 
 ## Versioning
 
-`xannotate-session-start/SKILL.md` carries `metadata.version` (a whole number). The Annotate app requires a minimum (`XANNOTATE_SESSION_START_SKILL_VERSION`) and warns beside the agent picker when an installed copy is older, or has no version. When an app release needs new skill behavior:
+`xannotate-session-start/SKILL.md` carries `metadata.version` (a whole number). **Raise it with every change to the skill folder**: the `Skill version` check (`scripts/check-skill-version.mjs`) fails a pull request or push that changes `xannotate-session-start/` without raising it.
 
-1. Bump `metadata.version` here and in annotate-ui's `public/skills/xannotate-session-start/SKILL.md`.
+The Annotate app reads the published version from the branch it installs from (`main` in production, `staging` in the staging app), at most once an hour. A user whose installed copy is older sees an Outdated warning in the toolbar and beside the agent picker, and the Install Plugin window shows Outdated with an Update button. So raising the version here is enough to tell existing users: no app release needed.
+
+1. Raise `metadata.version` here and in annotate-ui's `public/skills/xannotate-session-start/SKILL.md`.
 2. Merge to `main` (skills.sh installs from `main`).
-3. Then raise `XANNOTATE_SESSION_START_SKILL_VERSION` in the app to match.
+3. Only when an app release can't work with older copies, also raise `XANNOTATE_SESSION_START_SKILL_VERSION` in the app (both copies), its own minimum.
 
 ## Publish
 
